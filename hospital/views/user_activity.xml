@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+                <!-- عرض نموذج سجل الانشطه لعرض انشطة المستخدمين  نموذج الادخال-->
+            <record id="view_user_activity_log_form" model="ir.ui.view">
+            <field name="name">user.activity.log.form</field>
+            <field name="model">user.activity.log</field>
+            <field name="arch" type="xml">
+                <form create='False'>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="user_id"/>
+                                <field name="action"/>
+                                <field name="record_id"/>
+                            </group>
+                        <group >
+                                <field name="date"/>
+                                <field name="details"/>
+                        </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+                            <!-- حدث لاظهار انشطة المستخدمين -->
+        <record id="action_user_activity_log" model="ir.actions.act_window">
+            <field name="name">أنشطة المستخدمين</field>
+            <field name="res_model">user.activity.log</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+                <!-- عرض نموذج سجل الانشطه لعرض انشطة المستخدمين -->
+        <record id="view_user_activity_log_tree" model="ir.ui.view">
+            <field name="name">user.activity.log.tree</field>
+            <field name="model">user.activity.log</field>
+            <field name="arch" type="xml">
+                <tree class="headr_style" create='False'>
+                    <field name="user_id"/>
+                    <field name="action"/>
+                    <field name="record_id"/>
+                    <field name="date"/>
+                    <field name="details"/>
+                </tree>
+            </field>
+        </record>
+                    <!--  القائمة الخاصة بالادارى و مراقبة الامستخدمين و القوائم المنسدله منها -->
+        <menuitem
+            id="menu_user_management"
+            name=" إدارة و مراقبة المستخدمين "
+            parent="hospital_management_menu"        
+            sequence="4"
+            groups="hospital.manager_group"        
+        />        
+
+        <menuitem
+            id="user_management"
+            name="إدارة المستخدمين"
+            parent="menu_user_management"  
+            action="base.action_res_users"      
+            sequence="10"
+            groups="hospital.manager_group"        
+        />
+
+        <menuitem
+            id="user_activity_log"
+            name="أنشطة المستخدمين"
+            parent="menu_user_management"  
+            action="action_user_activity_log"      
+            sequence="10"
+            groups="hospital.manager_group"        
+        />
+
+</odoo>

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+            <!-- Admissions Details View -->
+        <record id="view_admissions_details_tree" model="ir.ui.view">
+            <field name="name">admissions.details.tree</field>
+            <field name="model">admissions.details</field>
+            <field name="arch" type="xml" >
+                <tree class="headr_style">
+                    <field name="treatment_department_id" string="القسم العلاجي"/>
+                    <field name="marital_status_id" string="الحالة الاجتماعية"/>
+                    <field name="discharge_date" string="تاريخ الخروج"/>
+                    <field name="discharge_status" string="حالة الخروج"/>
+                    <field name="admission_date" string=" تاريخ الدخول"/>
+                    <field name="admission_method" string="طريقة الدخول"/>
+                    <field name="admissions_id" string="رقم الملف"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_admissions_details_form" model="ir.ui.view" >
+            <field name="name">admissions.details.form</field>
+            <field name="model">admissions.details</field>
+            <field name="arch" type="xml">
+                <form class="o_form_sheet">
+                    <sheet class='o_form_sheet'>
+                        <group class="o_group">
+                            <label for="admissions_id" string="رقم الملف"/>
+                            <field name="admissions_id" string=" "/>
+                        </group>
+
+                        <notebook class="o_notebook">
+                            <page name="name" string="معلومات المريض" class="o_page">
+                                <group name="name" string="معلومات المريض" class="o_group">
+                                    <group name="name" string="معلومات الاساسية" class="o_group">
+                                        <field name="patient_id" string="المريض"/>
+                                        <field name="patient_date_of_birth" class="o_field_widget" string="تاريخ الميلاد"/>
+                                        <field name="patient_number" class="o_field_widget" string="رقم الهاتف"/>
+                                        <field name="gender_display" class="o_field_widget" string="الجنس"/>
+                                        <field name="nationality_display" class="o_field_widget" string="الجنسية"/>
+                                        <field name="marital_status_display" string="الحالة الاجتماعية" class="o_field_widget"/>
+                                    </group>
+                                    <group name="name" string="العنوان" class="o_group">
+                                        <field name="address_display" string="الحي" />
+                                        <field name="directorate_display" string="المديرية" class="o_field_widget"/>
+                                        <field name="governorate_display" string="المحافظة" class="o_field_widget"/>
+                                        <field name="address_code" string="code" class="o_field_widget" groups='hospital.manager_group'/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page name="name" string="المرافق" class="o_page">
+                                <group name="name" string="معلوامت المرافق" class="o_group">
+                                    <group name="name" string=" " class="o_group">
+                                        <field name="guardian_id" string="اسم المرافق" class="o_field_widget"/>
+                                        <field name="guardian_phnoe_display" string="رقم الهاتف" class="o_field_widget"/>
+                                        <field name="guardian_relationship_display" string="صلة القرابة" class="o_field_widget"/>
+                                    </group>
+                                    <group name="name" string="العنوان" class="o_group">
+                                        <field name="guardian_address_display" string=" المحافظة" class="o_field_widget"/>
+                                        <field name="guardian_directorate_display" string="المديرية " class="o_field_widget"/>
+                                        <field name="guardian_governorate_display" string="الحي " class="o_field_widget"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page name="name" string="التنويم" class="o_page">
+                                <group name="name" string="التنويم" class="o_group">
+                                    <group name="name" string=" " class="o_group">
+                                        <field name="admission_date" string="تاريخ الدخول" class="o_field_widget"/>
+                                        <field name="discharge_date" string="تاريخ الخروج" class="o_field_widget"/>
+                                        <field name="treatment_department_id" string="القسم العلاجي" class="o_field_widget"/>
+                                        <field name="bed_no_id" string="السرير" class="o_field_widget"/>
+                                        <field name="room" string="الغرفة" class="o_field_widget"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page name="name" string="العمليات" class="o_page">
+                                <group class="o_group">
+                                    <field name="surgeries_selection" widget="many2many_tags"/>
+                                    <button name="surgeries_selection_delet" string="حذف" type="object" class="btn-primary"/>
+                                </group>
+                                <group class="o_group">
+                                    <field name="pat_surgeries_id" widget="tags" string="العمليات">
+                                        <tree editable="bottom">
+                                            <field name="surgeries_id" string="العمليات" class="o_field_widget"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                            </page>
+                            <page name="name" string="التشخيص" class="o_page">
+                                <group class="o_group">
+                                    <group name="name" string="ادخال التشخيص المبدئي">
+                                        <field name="diagnoses" string=" تشخيص مبدئي " widget="many2many_tags"/>
+                                        <button name="diagnoses_selection_delet" string="حذف" type="object" class="btn-primary"/>
+                                    </group>
+                                    <group name="name" string="ادخال التشخيص نهائي">
+                                        <field name="diagnoses_2" string=" تشخيص نهائي " widget="many2many_tags"/>
+                                        <button name="diagnoses_selection_delet_2" string="حذف" type="object" class="btn-primary"/>
+                                    </group>
+                                </group>
+                                <group class="o_group">
+                                    <field name="diagnoses_id" widget="tags" string=" التشخيصات  ">
+                                        <tree editable="bottom">
+                                            <field name="diagnoses_type_id"  string="نوع التشخيص"/>
+                                            <field name="diagnoses_id"  widget="many2many_tags" string="التشخيص"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                            </page>
+                            <page name="name" string="الدخول و الخروج" class="o_page">
+                                <group string="تفاصيل الدخول و الخروج" class="o_group">
+                                    <group name="name" string="string" class="o_group">
+                                        <field name="admitting_doctor_id" string="الدكتور الامر بالدخول" class="o_field_widget"/>
+                                        <field name="admitting_employee_id" string="الموظف الامر بالدخول" class="o_field_widget"/>
+                                        <field name="admission_method" string="طريقة الدخول" class="o_field_widget"/>
+                                    </group>
+                                    <group name="name" string="الخروج" class="o_group">
+                                        <field name="discharging_doctor_id" string="الدكتور الامر بالخروج" class="o_field_widget"/>
+                                        <field name="discharging_employee_id" string="الموظف الامر بالخروج" class="o_field_widget"/>
+                                        <field name="discharge_status" string="حالة الخروج" class="o_field_widget"/>
+                                    </group>
+                                </group>
+                            </page>
+                            <page name="name" string="معلومات اضافية" class="o_page">
+                                <group name="name" string="معلومات اضافية">
+                                    <group name="name" string=" " class="o_group">
+                                        <field name="history" string="التاريخ المرضي" class="o_field_widget"/> 
+                                        <field name="discharge_notes" string="ملاحظات" class="o_field_widget"/>
+                                        <field name="medicating" string="العلاج" class="o_field_widget"/>
+                                    </group>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+                    <!-- حدث فتح مودل القبول -->
+        <record id="action_admissions" model="ir.actions.act_window">
+            <field name="name">Admissions</field>
+            <field name="res_model">admissions.details</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+            <!-- حدث لاظهار نافذه لنموذج القبول للفروم الادخال-->
+        <record id="action_patients_add" model="ir.actions.act_window">
+            <field name="name">action_patients_add</field>
+            <field name="res_model">admissions.details</field>
+            <field name="view_mode">form</field>
+        </record>
+        <!-- القائمة الفرعية -->
+        <menuitem id="admissions_menu" name="التنويم" parent="hospital_management_menu" sequence="2"/>
+        <menuitem id="admissions_action_menu" name="إدارة التنويم" parent="admissions_menu" action="action_admissions"/>
+        <menuitem id="admissions_action_add" name="ادخال مريض " parent="admissions_menu" action="action_patients_add"/>
+
+</odoo>

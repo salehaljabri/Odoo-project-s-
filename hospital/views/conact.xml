@@ -1,0 +1,52 @@
+<odoo>
+    <!-- Tree View -->
+    <record model="ir.ui.view" id="contact_request_tree_view">
+        <field name="name">contact.request.tree</field>
+        <field name="model">contact.request</field>
+        <field name="arch" type="xml">
+            <tree string="طلبات التواصل">
+                <field name="date"/>
+                <field name="subject"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record model="ir.ui.view" id="contact_request_form_view">
+        <field name="name">contact.request.form</field>
+        <field name="model">contact.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                             <field name="name"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="subject"/>
+                        </group>
+                        <group >
+                            <field name="message" widget="text"/>
+                        </group>
+                    </group>
+                    <field name="date" string='تاريخ'/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="action_contact_requests" model="ir.actions.act_window">
+        <field name="res_model">contact.request</field>
+        <field name="name">طلبات التواصل</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ربط القائمة مع action -->
+    <menuitem id="menu_action_contact_requests" name="طلبات التواصل"
+              parent="hospital_management_menu"
+              action="action_contact_requests" sequence="5" groups="hospital.manager_group"/>
+</odoo>

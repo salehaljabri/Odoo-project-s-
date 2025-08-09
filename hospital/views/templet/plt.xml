@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="global_stats_template" name="Global Hospital Stats">
+        <t t-call="website.layout">
+            <!-- CSS مخصص -->
+            <style>
+                /* نطاق جميع الأنماط داخل القالب */
+                .export-btn {
+                        font-size: 1.5rem;
+                        transition: all 0.3s ease;
+                    }
+
+                .export-btn:hover {
+                        transform: scale(1.05);
+                        box-shadow: 0 0 15px rgba(40, 167, 69, 0.3);
+                    }
+                .stat-container {
+                    max-width: 1400px;
+                    margin: 2rem auto;
+                    padding: 2rem;
+                    background: white;
+                    border-radius: 20px;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                    direction: rtl;
+                    font-family: 'Cairo', sans-serif;
+                }
+
+                /* تحسين كاردات السنوات */
+                .year-card {
+                    background: linear-gradient(135deg, #ffffff,rgb(252, 231, 231));
+                    border-radius: 15px;
+                    padding: 2rem;
+                    margin: 1.5rem 0;
+                    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+                    cursor: pointer;
+                    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                .year-card:hover {
+                    transform: translateY(-5px) scale(1.01);
+                    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+                }
+
+                /* تحسين الرأس */
+                .year-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 1.5rem;
+                }
+
+                .year-title {
+                    color: #2c3e50;
+                    font-size: 1.75rem;
+                    font-weight: 600;
+                    position: relative;
+                    padding-left: 15px;
+                }
+
+                .year-title::after {
+                    content: '';
+                    position: absolute;
+                    left: 0;
+                    top: 50%;
+                    width: 5px;
+                    height: 50%;
+                    background:rgb(165, 82, 82);
+                    border-radius: 5px;
+                }
+
+                /* تحسين الجداول */
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 1.5rem 0;
+                    border-radius: 10px;
+                    overflow: hidden;
+                }
+
+                th {
+                    background: linear-gradient(135deg,rgb(85, 47, 47),rgb(77, 37, 37));
+                    color: white;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+
+                tr:nth-child(even) {
+                    background: #f8f9fa;
+                }
+
+                tr:hover {
+                    background: #f1f1f1;
+                }
+
+                /* تحسين المؤشرات */
+                .metric {
+                    color:rgb(135, 49, 49);
+                    font-size: 1.2rem;
+                    font-weight: 600;
+                }
+
+                .mortality-rate {
+                    color: #e74c3c;
+                    font-weight: 600;
+                }
+
+                .cure-rate {
+                    color: #2ecc71;
+                    font-weight: 600;
+                }
+
+                /* تحسين التفاصيل */
+                .details {
+                    overflow: hidden;
+                    transition: max-height 0.4s ease-out;
+                    max-height: 0;
+                }
+
+                .details.show {
+                    max-height: 2000px;
+                }
+
+                /* أزرار التفاعل */
+                .print-btn {
+                    background: #3498db;
+                    color: white;
+                    padding: 0.75rem 1.5rem;
+                    border-radius: 25px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s;
+                    margin: 2rem 0;
+                    display: inline-block;
+                    box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+                }
+
+                .print-btn:hover {
+                    background: #2980b9;
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+                }
+
+                /* إستجابة الهاتف */
+                @media (max-width: 768px) {
+                    .stat-container {
+                        padding: 1rem;
+                    }
+                    
+                    .year-title {
+                        font-size: 1.25rem;
+                    }
+                }
+            </style>
+
+            <div class="stat-container">
+                <h1 class="text-center">إحصائيات المستشفى </h1>
+                <button id="exportExcelBtn" class="btn btn-success btn-sm export-btn">
+                       <i class="fa fa-file-excel"></i>  تصدير الإحصائيات  
+                </button>
+                <!-- كاردات السنوات -->
+                <t t-foreach="yearly_data.items()" t-as="year">
+                    <div class="year-card" onclick="toggleYearDetails(this)">
+                        <div class="year-header">
+                            <div class="year-title">السنة: <t t-esc="year[0]"/></div>
+                            <div class="collapse-icon">▼</div>
+                        </div>
+                        <div class="details">
+                            <div class="row">
+                                <!-- الإحصائيات الرئيسية -->
+                                <div class="col-md-6">
+                                    <div class="metric-card">
+                                        <p>إجمالي الحالات: <span class="metric"><t t-esc="year[1]['total']"/></span></p>
+                                        <p>متوسط العمر: <span class="metric"><t t-esc="round(year[1]['avg_age'], 1)"/> سنة</span></p>
+                                        <p>المرض الأكثر انتشارًا: <span class="highlight-disease"><t t-esc="year[1]['top_disease']"/></span></p>
+                                        <p>الفئة العمرية المعرضة: <span class="metric"><t t-esc="year[1]['top_disease_age_group']"/></span></p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="metric-card">
+                                        <p>معدل الوفيات: <span class="mortality-rate"><t t-esc="round(year[1]['mortality_rate'], 2)"/>%</span></p>
+                                        <p>نسبة الشفاء: <span class="cure-rate"><t t-esc="round(year[1]['cure_rate'], 2)"/>%</span></p>
+                                        <p>متوسط مدة الإقامة: <span class="metric"><t t-esc="round(year[1]['avg_duration'], 1)"/> أيام</span></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- تفاصيل مُفصلة -->
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h4>تفاصيل التشخيصات:</h4>
+                                    <table class="table" id='diagnoses'>
+                                        <tr>
+                                            <th>التشخيص</th>
+                                            <th>العدد</th>
+                                            <th>الفئة العمرية الأكثر تأثرًا</th>
+                                        </tr>
+                                        <tr t-foreach="year[1]['diagnoses'].items()" t-as="diag">
+                                            <td><t t-esc="diag[0]"/></td>
+                                            <td><t t-esc="diag[1]['count']"/></td>
+                                            <td>
+                                                <t t-if="diag[1]['age_groups']">
+                                                    <t t-esc="max(diag[1]['age_groups'].items(), key=lambda x: x[1])[0]"/>
+                                                </t>
+                                                <t t-else="">
+                                                    غير محدد
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4>الأقسام العلاجية:</h4>
+                                    <table class="table" id='departments'>
+                                        <tr>
+                                            <th>القسم</th>
+                                            <th>العدد</th>
+                                        </tr>
+                                        <tr t-foreach="year[1]['departments'].items()" t-as="dept">
+                                            <td><t t-esc="dept[0]"/></td>
+                                            <td><t t-esc="dept[1]"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4>طرق الدخول:</h4>
+                                    <table class="table" id='admission_methods'>
+                                        <tr>
+                                            <th>الطريقة</th>
+                                            <th>العدد</th>
+                                        </tr>
+                                        <tr t-foreach="year[1]['admission_methods'].items()" t-as="method">
+                                            <td><t t-esc="method[0]"/></td>
+                                            <td><t t-esc="method[1]"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <script type="text/javascript">
+                    document.getElementById('exportExcelBtn').addEventListener('click', function () {
+                        // جمع البيانات من الجداول
+                        const data = [];
+                        const headers = [
+                            'السنة',
+                            'إجمالي الحالات',
+                            'متوسط العمر',
+                            'المرض الأكثر انتشارًا',
+                            'الفئة العمرية المعرضة',
+                            'معدل الوفيات (%)',
+                            'نسبة الشفاء (%)',
+                            'متوسط مدة الإقامة (أيام)',
+                            'التشخيصات',
+                            'الأقسام العلاجية',
+                            'طرق الدخول'
+                        ];
+                        data.push(headers);
+
+                        // استخراج البيانات من كل كارد سنة
+                        document.querySelectorAll('.year-card').forEach(card => {
+                            let year = '';
+                            let totalCases = '';
+                            let avgAge = '';
+                            let topDisease = '';
+                            let topDiseaseAgeGroup = '';
+                            let mortalityRate = '';
+                            let cureRate = '';
+                            let avgDuration = '';
+                            let diagnosesDetails = [];
+                            let departmentsDetails = [];
+                            let admissionMethodsDetails = [];
+
+                            // تأكد من وجود العناصر قبل الوصول إليها
+                            const yearTitle = card.querySelector('.year-title');
+                            if (yearTitle) {
+                                year = yearTitle.textContent.split(':')[1].trim();
+                            }
+
+                            const metricCards = card.querySelectorAll('.metric-card p span');
+                            if (metricCards.length >= 7) {
+                                totalCases = metricCards[0].textContent.trim();
+                                avgAge = metricCards[1].textContent.trim().split(' ')[0];
+                                topDisease = metricCards[2].textContent.trim();
+                                topDiseaseAgeGroup = metricCards[3].textContent.trim();
+                                mortalityRate = metricCards[4].textContent.trim();
+                                cureRate = metricCards[5].textContent.trim();
+                                avgDuration = metricCards[6].textContent.trim().split(' ')[0];
+                            }
+
+                            // استخراج تفاصيل التشخيصات
+                            const diagnosesTable = card.querySelector('#diagnoses');
+                            if (diagnosesTable) {
+                                diagnosesTable.querySelectorAll('tr:not(:first-child)').forEach(row => {
+                                    const diagnosis = row.querySelector('td:nth-child(1)').textContent.trim();
+                                    const count = row.querySelector('td:nth-child(2)').textContent.trim();
+                                    const ageGroup = row.querySelector('td:nth-child(3)').textContent.trim();
+                                    diagnosesDetails.push(`${diagnosis} (حالة:${count},عمر:${ageGroup})`);
+                                });
+                            } else {
+                                diagnosesDetails.push('لا تشخيصات'); // إضافة قيمة افتراضية إذا كانت الجدول فارغة
+                            }
+
+                            // استخراج تفاصيل الأقسام العلاجية
+                            const departmentsTable = card.querySelector('#departments');
+                            if (departmentsTable) {
+                                departmentsTable.querySelectorAll('tr:not(:first-child)').forEach(row => {
+                                    const department = row.querySelector('td:nth-child(1)').textContent.trim();
+                                    const count = row.querySelector('td:nth-child(2)').textContent.trim();
+                                    departmentsDetails.push(`${department} (عدد:${count})`);
+                                });
+                            } else {
+                                departmentsDetails.push('لا أقسام'); // إضافة قيمة افتراضية إذا كانت الجدول فارغة
+                            }
+
+                            // استخراج تفاصيل طرق الدخول
+                            const admissionMethodsTable = card.querySelector('#admission_methods');
+                            if (admissionMethodsTable) {
+                                admissionMethodsTable.querySelectorAll('tr:not(:first-child)').forEach(row => {
+                                    const method = row.querySelector('td:nth-child(1)').textContent.trim();
+                                    const count = row.querySelector('td:nth-child(2)').textContent.trim();
+                                    admissionMethodsDetails.push(`${method} (عدد:${count})`);
+                                });
+                            } else {
+                                admissionMethodsDetails.push('لا طرق دخول'); // إضافة قيمة افتراضية إذا كانت الجدول فارغة
+                            }
+
+                            // إضافة الصف إلى البيانات
+                            data.push([
+                                year,
+                                totalCases,
+                                avgAge,
+                                topDisease,
+                                topDiseaseAgeGroup,
+                                mortalityRate,
+                                cureRate,
+                                avgDuration,
+                                diagnosesDetails.join('; '),
+                                departmentsDetails.join('; '),
+                                admissionMethodsDetails.join('; ')
+                            ]);
+                        });
+
+                        // إنشاء ملف Excel
+                        const worksheet = XLSX.utils.aoa_to_sheet(data);
+                        const workbook = XLSX.utils.book_new();
+                        XLSX.utils.book_append_sheet(workbook, worksheet, 'إحصائيات');
+                        XLSX.writeFile(workbook, 'الاحصائيات.xlsx');
+                    });
+                    function toggleYearDetails(card) {
+                        const details = card.querySelector('.details');
+                        const icon = card.querySelector('.collapse-icon');
+                        details.classList.toggle('show');
+                        icon.textContent = details.classList.contains('show') ? '▲' : '▼';
+                    }
+                </script>
+            </div>
+        </t>
+    </template>
+</odoo>

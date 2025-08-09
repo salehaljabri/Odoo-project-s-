@@ -1,0 +1,98 @@
+<odoo>
+    <data>
+        <!-- Patients View -->
+        <record id="view_patients_tree" model="ir.ui.view">
+            <field name="name">patients.tree</field>
+            <field name="model">patients</field>
+            <field name="arch" type="xml">
+                <tree class="headr_style">
+                    <field name="nationality_id" string="الجنسية"/>
+                    <field name="gender_id" string="الجنس"/>
+                    <field name="phone_num" string="رقم الهاتف"/>
+                    <field name="date_of_birth" string="تاريخ الميلاد"/>
+                    <field name="name" string="اسم المريض"/>
+                </tree>
+            </field>
+        </record>
+        <record id="view_patients_form" model="ir.ui.view">
+            <field name="name">patients.form</field>
+            <field name="model">patients</field>
+            <field name="arch" type="xml">
+                <form class="o_form_sheet">
+                    <sheet class="o_form_sheet">
+                        <group name="name" string="المعلومات">
+                            <group string="المعلومات الأساسية" class="o_group">
+                                <field name="name"/>
+                                <field name="date_of_birth"/>
+                                <field name="phone_num"/>
+                                <field name="gender_id"/>
+                                <field name="nationality_id"/>
+                            </group>
+
+                            <group string="التنويم" class="o_group">
+                                <field name="admissions_ids" widget="many2many" mode="kanban">
+                                    <kanban>
+                                        <templates>
+                                            <t t-name="kanban-box">
+                                                <!-- تصميم البطاقة مع تنسيق أنيق -->
+                                                <div class="oe_kanban_global_click o_kanban_card bg-white shadow-sm rounded-lg p-3 mb-3">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <!-- قسم التاريخ والحالة -->
+                                                        <div class="flex-grow-1">
+                                                            <div class="text-primary font-weight-bold mb-2">
+                                                                <field name="admission_date" string="تاريخ الإدخال"/>
+                                                            </div>
+                                                            <div class="text-muted small">
+                                                                الحالة: <field name="discharge_status" class="badge badge-info"/>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- أيقونة توضيحية -->
+                                                        <div class="ml-3">
+                                                            <i class="fa fa-hospital-o fa-2x text-secondary"/>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- تفاصيل إضافية -->
+                                                    <div class="mt-2 border-top pt-2">
+                                                        <div class="row">
+                                                            <div class="col-6">
+                                                                <small class="text-muted">الطريقة:</small>
+                                                                <div><field name="admission_method"/></div>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <small class="text-muted">الملاحظات:</small>
+                                                                <div><field name="discharge_notes"/></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </templates>
+                                        <header>
+                                            <button name="create" visible="0"/>
+                                        </header>
+                                    </kanban>
+                                </field>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+                    <!-- حدث فتح مودل المرضى -->
+        <record id="action_patients" model="ir.actions.act_window">
+            <field name="name">Patients</field>
+            <field name="res_model">patients</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+        
+                <!-- القائمة الرئيسية -->
+        <menuitem id="hospital_management_menu" name="إدارة المستشفى" sequence='1'/>
+                <!-- القائمة الفرعية -->
+        <menuitem id="patients_menu" name="المرضى" parent="hospital_management_menu" groups="hospital.manager_group" sequence="3"/>
+        <menuitem id="seting" name="اعدادات" parent="hospital_management_menu" sequence="6"/>
+                <!-- القوائم المنسدلة -->
+        <menuitem id="patients_action_menu" name="إدارة المرضى" parent="patients_menu" action="action_patients"/>
+    </data>
+</odoo>

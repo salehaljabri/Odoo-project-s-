@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="custom_model_template" name="Custom Model List">
+        <t t-call="website.layout">
+            <div class="container mt-5" dir="rtl" style="max-height: 97%;max-width: 97%;">
+                <h1 class="text-center text-primary mb-4">سجلات المرضى</h1>
+                
+                <div class="d-flex justify-content-between mb-3 flex-row-reverse">
+                    <!-- زر التصدير -->
+                    <button class="btn btn-success btn-sm export-btn">
+                        <i class="fa fa-file-excel"></i> تصدير إلى Excel
+                    </button>
+                    
+                    <!-- حقل البحث -->
+                    <div class="search-wrapper position-relative w-50">
+                        <input type="text" 
+                            id="tableSearch" 
+                            class="form-control shadow-sm search-input"
+                            placeholder="ابحث في الجدول..."/>
+                        <i class="fa fa-search search-icon"></i>
+                    </div>
+                </div>
+
+                <!-- حاوية الجدول مع تمرير عمودي -->
+                <div class="table-container rounded-3 overflow-hidden border" style="max-height: 100%;max-width: 100%; overflow-y: auto;">
+                <div class="table-responsive" style="max-height: 575px; overflow-y: auto;">
+                    <table class="table table-hover mb-0 interactive-table">
+                        <thead class="table-primary sticky-header">
+                            <tr>
+                                <!-- عمود التحديد -->
+                                <th class="text-center align-middle px-2 select-col">
+                                    <input type="checkbox" 
+                                           id="selectAll" 
+                                           class="form-check-input m-0 p-1 checkbox-sm"/>
+                                </th>
+                                
+                                <!-- العناوين الأخرى -->
+
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                      الفئة العمرية
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    الجنس
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    الجنسية
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    الحالة الاجتماعية
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    تاريخ الدخول
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    طريقة الدخول
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    حالة الخروج
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    القسم العلاجي
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    التشخيص
+                                </th>
+                                <th class="text-center align-middle py-3 px-4 data-col-header">
+                                    العنوان
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-body">
+                            <tr t-foreach="records" t-as="record" 
+                                class="align-middle interactive-row">
+                                
+                                <!-- خانة التحديد -->
+                                <td class="text-center px-2 select-col">
+                                    <input type="checkbox" 
+                                           class="form-check-input row-selector m-0 p-1 checkbox-sm" 
+                                           t-att-data-id="record['id']"/>
+                                </td>
+                                
+                                <!-- البيانات -->
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['age']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['patient_gender']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['patient_nationality_id']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['marital_status_id']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['admission_date']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['admission_method']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['discharge_status']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['treatment_department_id']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col diagnosis-col">
+                                    <t t-esc="record['diagnoses']"/>
+                                </td>
+                                <td class="text-center px-4 py-3 data-col">
+                                    <t t-esc="record['address_code']"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+
+                <!-- إشعار التصدير -->
+                <div id="exportToast" class="toast position-fixed bottom-0 end-0 m-3 bg-success text-white rounded-3">
+                    <div class="toast-body d-flex align-items-center">
+                        <i class="fa fa-check-circle me-2"></i>تم التصدير بنجاح!
+                    </div>
+                </div>
+
+                <!-- CSS مع الرأس الثابت -->
+                <style>
+                    .search-wrapper {
+                        position: relative;
+                        width: 300px;
+                    }
+
+                    .search-input {
+                        padding-right: 35px !important;
+                    }
+
+                    .search-icon {
+                        position: absolute;
+                        top: 50%;
+                        right: 10px;
+                        transform: translateY(-50%);
+                        pointer-events: none;
+                        transition: color 0.3s, transform 0.3s;
+                    }
+
+                    .search-input:focus + .search-icon {
+                        color: #007bff;
+                        transform: translateY(-50%) scale(1.1);
+                    }
+
+                    .export-btn {
+                        font-size: 1.2rem;
+                        transition: all 0.3s ease;
+                    }
+
+                    .export-btn:hover {
+                        transform: scale(1.05);
+                        box-shadow: 0 0 15px rgba(40, 167, 69, 0.3);
+                    }
+                    /* === حاوية الجدول === */
+                    .table-container {
+                        max-height: 500px;
+                        overflow-y: auto;
+                        border: 1px solid #dee2e6;
+                        border-radius: 0.3rem;
+                    }
+
+                    /* === الرأس الثابت === */
+                    .sticky-header {
+                        position: sticky;
+                        top: 0;
+                        background: white;
+                        box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1);
+                        z-index: 10;
+                    }
+
+                    /* === تأثيرات التمرير === */
+                    .table-body {
+                        transition: opacity 0.3s ease;
+                    }
+
+                    /* === تأثيرات الجدول === */
+                    .interactive-table {
+                        border-collapse: separate;
+                        border-spacing: 0 8px;
+                    }
+
+                    .interactive-row {
+                        cursor: pointer;
+                        transition: transform 0.2s, box-shadow 0.2s;
+                    }
+
+                    .interactive-row:hover {
+                        transform: translateY(-3px);
+                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                    }
+
+                    /* === التحديد === */
+                    .selected-row {
+                        background-color: #d4edda !important;
+                        border-color: #badbcc !important;
+                    }
+
+                    .checkbox-sm {
+                        transform: scale(0.8);
+                        margin: 0 !important;
+                        padding: 1px !important;
+                        transition: transform 0.2s;
+                    }
+
+                    .checkbox-sm:checked {
+                        transform: scale(0.9);
+                    }
+
+                    /* === عرض الأعمدة === */
+                    .select-col {
+                        width: 40px !important;
+                        border-left: none !important;
+                    }
+
+                    .file-number-col {
+                        width: 80px !important;
+                        border-left: none !important;
+                        border-right: none !important;
+                    }
+
+                    .data-col, .data-col-header {
+                        border-left: none !important;
+                        border-right: none !important;
+                        border-bottom: 1px solid #dee2e6 !important;
+                    }
+
+                    /* === الإشعارات === */
+                    .toast {
+                        opacity: 0;
+                        min-width: 250px;
+                        transition: opacity 0.3s ease, transform 0.3s ease;
+                    }
+
+                    .toast.show {
+                        opacity: 1;
+                        transform: translateX(-20px);
+                    }
+
+
+                    /* === تكبير خانة التشخيص === */
+                    .diagnosis-col {
+                        font-size: 1.1rem; /* زيادة حجم الخط */
+                        padding: 10px !important; /* زيادة الهوامش الداخلية */
+                    }
+
+                    .diagnosis-col ul {
+                        list-style-type: none; /* إزالة الرموز النقطية */
+                        padding: 0;
+                        margin: 0;
+                    }
+
+                    .diagnosis-col li {
+                        margin-bottom: 8px; /* إضافة فراغ بين العناصر */
+                    }
+                </style>
+
+                <!-- JavaScript -->
+                <script type="text/javascript">
+                //<![CDATA[
+                    document.addEventListener('DOMContentLoaded', function () {
+                        // 1. البحث
+                        const searchInput = document.getElementById('tableSearch');
+                        const tableBody = document.querySelector('tbody');
+                        let visibleRows = []; // لتخزين الصفوف المرئية
+
+                        // تحديث visibleRows ليشمل جميع الصفوف عند التحميل
+                        const allRows = Array.from(tableBody.querySelectorAll('tr'));
+                        visibleRows = allRows;
+
+                        searchInput.addEventListener('input', function () {
+                            const searchTerms = this.value.trim().toLowerCase().split(/\s+/);
+                            tableBody.style.opacity = '0.6';
+                            setTimeout(() => {
+                                visibleRows = []; // إعادة تهيئة الصفوف المرئية
+                                tableBody.querySelectorAll('tr').forEach(row => {
+                                    const cells = row.querySelectorAll('td');
+                                    const allTermsMatch = searchTerms.every(term =>
+                                        Array.from(cells).some(cell =>
+                                            cell.textContent.toLowerCase().includes(term)
+                                        )
+                                    );
+                                    if (allTermsMatch) {
+                                        row.style.display = '';
+                                        visibleRows.push(row); // إضافة الصف إلى قائمة الصفوف المرئية
+                                    } else {
+                                        row.style.display = 'none';
+                                    }
+                                });
+                                tableBody.style.opacity = '1';
+                            }, 300);
+                        });
+
+                        // 2. تحديد جميع الصفوف المرئية فقط
+                        document.getElementById('selectAll').addEventListener('click', function () {
+                            const checkboxes = visibleRows.map(row => row.querySelector('.row-selector'));
+                            checkboxes.forEach(checkbox => {
+                                checkbox.checked = this.checked;
+                                checkbox.closest('tr').classList.toggle('selected-row', this.checked);
+                            });
+                        });
+
+                        // 3. تصدير إلى Excel
+                        document.querySelector('.export-btn').addEventListener('click', function () {
+                            const selectedRows = Array.from(document.querySelectorAll('.row-selector:checked'))
+                                .map(checkbox => checkbox.closest('tr'))
+                                .filter(row => visibleRows.includes(row)); // تصدير الصفوف المرئية فقط
+                            if (selectedRows.length === 0) {
+                                alert('يرجى تحديد صفوف لتصديرها!');
+                                return;
+                            }
+                            // إظهار الإشعار
+                            const toast = document.getElementById('exportToast');
+                            toast.classList.add('show');
+                            setTimeout(() => toast.classList.remove('show'), 3000);
+                            // تحضير البيانات
+                            const headers = Array.from(document.querySelectorAll('th')).map(th =>
+                                th.textContent.trim()
+                            );
+                            const data = selectedRows.map(row => {
+                                return Array.from(row.querySelectorAll('td')).map(td =>
+                                    td.textContent.trim()
+                                );
+                            });
+                            // إنشاء الملف
+                            try {
+                                const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+                                const wb = XLSX.utils.book_new();
+                                XLSX.utils.book_append_sheet(wb, ws, 'السجلات');
+                                XLSX.writeFile(wb, 'سجلات_المرضى.xlsx');
+                            } catch (error) {
+                                console.error('حدث خطأ أثناء التصدير:', error);
+                                alert('حدث خطأ أثناء التصدير. يرجى المحاولة مرة أخرى.');
+                            }
+                        });
+                    });
+                //]]>
+                </script>
+            </div>
+        </t>
+    </template>
+</odoo>

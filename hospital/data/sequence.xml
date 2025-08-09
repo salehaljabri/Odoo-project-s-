@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+                    <!-- recorde for sequence -->
+        <record id="neighborhood_sequence" model="ir.sequence">
+            <field name="name">neighborhood seq</field>
+            <field name="code">neighborhood_seq</field>
+            <field name="prefix">A</field>
+            <field name="padding">4</field>
+        </record>        
+        <record id="directorate_sequence" model="ir.sequence">
+            <field name="name">directorate seq</field>
+            <field name="code">directorate_seq</field>
+            <field name="prefix">D</field>
+            <field name="padding">3</field>
+        </record>
+        <record id="governorate_sequence_form" model="ir.sequence">
+            <field name="name">governorate seq</field>
+            <field name="code">governorate_seq</field>
+            <field name="prefix">P</field>
+            <field name="padding">2</field>
+        </record>
+
+                <!-- التعديل على شكل الفورم -->
+        <record id="neighborhood_view_form" model="ir.ui.view">
+            <field name="name">neighborhood_view_form</field>
+            <field name="model">neighborhood</field>
+            <field name="arch" type="xml">
+                <form string="">
+                    <sheet>
+                    <group string="الحي و الكود">
+                        <group>
+                            <field name="name" string="الحي"/>
+                        </group>
+                        <group>
+                            <field name="code" string="الكود"/>
+                        </group>
+                    </group>
+                    <group string="المديرية المنتمي لها">
+                        <group>
+                            <field name="directorate_id" string="المديرية"/>
+                        </group>   
+                    </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="directorate_view_form" model="ir.ui.view">
+            <field name="name">directorate.view.form</field>
+            <field name="model">directorate</field>
+            <field name="arch" type="xml">
+                <form string="">
+                    <sheet>
+                        <group string="المديرية و الكود">
+                            <group>
+                                <field name="name" string="المديرية"/>
+                            </group>
+                            <group>
+                                <field name="code" string="الكود"/>
+                            </group>
+                    </group>
+                    <group string="المحافظة المنتمي لها">
+                        <group>
+                            <field name="governorate_id" string="المحافظة"/>
+                        </group> 
+                    </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <record id="governorate_view_form" model="ir.ui.view">
+            <field name="name">governorate.view.form</field>
+            <field name="model">governorate</field>
+            <field name="arch" type="xml">
+                <form string="">
+                    <sheet>
+                        <group string="المحافظة و الكود">
+                            <group>
+                                <field name="name" string="المحافظة"/>
+                            </group>
+                            <group>
+                                <field name="code" string="الكود"/>
+                            </group>
+                    </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

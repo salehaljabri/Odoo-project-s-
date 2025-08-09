@@ -1,0 +1,70 @@
+.o_control_panel{
+    direction: ltr;
+}
+
+/* جعل النموذج بالكامل باتجاه من اليمين إلى اليسار */
+.o_form_view {
+    direction: rtl; /* تحديد الاتجاه من اليمين إلى اليسار */
+    text-align: right; /* محاذاة النص إلى اليمين */
+}
+
+/* تحسين ترتيب الليبل والحقول */
+.o_form_label {
+    float: right; /* جعل الليبل يظهر على اليمين */
+    text-align: right;
+    font-weight: bold;
+}
+
+/* تحسين الحقول بحيث تكون على اليسار */
+.o_field_widget {
+    text-align: right; /* جعل النص داخل الحقول من اليمين */
+    direction: rtl; /* اتجاه الكتابة داخل الحقول */
+}
+
+/* ضبط ترتيب التبويبات (Notebook Tabs) */
+.o_notebook .nav-tabs {
+    direction: rtl;
+    text-align: right;
+}
+
+/* تعديل تصميم التبويبات */
+.o_notebook .nav-tabs .nav-link {
+    text-align: center;
+    float: right;
+}
+
+/* تحسين تصميم الحقول داخل المجموعات */
+.o_group {
+    direction: rtl;
+}
+
+/* ضبط تصميم القوائم والـ kanban */
+.o_kanban_view {
+    direction: rtl;
+    text-align: right;
+}
+
+
+/* جعل شاشات القائمة (Tree View) من اليمين إلى اليسار */
+.o_list_view {
+    direction: rtl; /* تحديد الاتجاه من اليمين إلى اليسار */
+    text-align: right; /* محاذاة النصوص إلى اليمين */
+}
+
+/* جعل عناوين الأعمدة (Headers) في Tree View على اليمين */
+.o_list_view thead th {
+    text-align: right;
+    direction: rtl;
+}
+
+/* جعل محتوى الصفوف في Tree View على اليمين */
+.o_list_view tbody td {
+    text-align: right;
+    direction: rtl;
+}
+
+/* تعديل أيقونات الإجراءات لتتناسب مع RTL */
+.o_list_button {
+    float: left !important; /* وضع الأزرار على اليسار بدلاً من اليمين */
+}
+

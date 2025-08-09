@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <record id="action_admissions_import_wizard" model="ir.actions.act_window">
+            <field name="name">Import Admissions</field>
+            <field name="res_model">admissions.import.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+                                <!-- نموذج الادخال الخاص بنموذج الاستيراد -->
+        <record id="view_admissions_import_wizard_form" model="ir.ui.view">
+            <field name="name">Import Admissions</field>
+            <field name="model">admissions.import.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Import Admissions from Excel">
+                    <sheet>
+                        <group>
+                            <field name="excel_file" filename="excel_file_name"/>
+                            <field name="excel_file_name" invisible="1"/>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="import_admissions" string="Import" type="object" class="oe_highlight"/>
+                        <button string="Cancel" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+                        <!-- حدث لعرض نموج ادخال استيراد من ملف -->
+
+                <!-- تعريف Server Action للتصدير إلى Excel -->
+        <record id="action_export_to_excel_menu" model="ir.actions.server">
+            <field name="name">تصدير سجلات</field>
+            <field name="model_id" ref="model_export_admission"/>
+            <field name="state">code</field>
+            <field name="code">
+                model.export_to_excel(mode=1)
+            </field>
+        </record>
+                        <!-- تعريف Server Action للتصدير إلى Excel -->
+        <record id="action_export_to_excel_menu_hide" model="ir.actions.server">
+            <field name="name">تصدير سجلات مخفية</field>
+            <field name="model_id" ref="model_export_admission"/>
+            <field name="state">code</field>
+            <field name="code">
+                model.export_to_excel(mode=2)
+            </field>
+        </record>
+
+            <!--القائمة الخاصة با الارشفة-->
+            <!--حدث لادارة عملي الارشفة و استدعاء الدالة التي تقوم بذلك-->
+        <record id="action_archive_old_records_menu" model="ir.actions.server">
+            <field name="name">أرشفة السجلات القديمة</field>
+            <field name="model_id" ref="model_admissions_details"/> <!-- ربط مع النموذج الصحيح -->
+            <field name="state">code</field>
+            <field name="code">
+                model.action_archive_old_records()
+            </field>
+            <field name="groups_id" eval="[(4, ref('hospital.manager_group'))]"/>
+        </record>
+
+                            <!--حدث لاظهار صفحة الموقع الالكتروني -->
+        <record id="action_custom_model_website" model="ir.actions.act_url">
+            <field name="name">Custom Model</field>
+            <field name="url">/hospital_list</field>
+            <field name="target">self</field>
+        </record>
+
+
+        <menuitem id="menu_custom_model_website" name="موقع السجلات"  action="action_custom_model_website" sequence="2"/>
+        <menuitem id="menu_export" name="تصدير سجلات الى EXCL" parent="seting" sequence='2' groups="hospital.manager_group"/>
+        <menuitem id="menu_export_2" name="تصدير السجلات" parent="menu_export" sequence='1' action="action_export_to_excel_menu"  groups="hospital.manager_group"/>
+        <menuitem id="menu_export_3" name="تصدير سجلات مخفية" parent="menu_export" sequence='2' action="action_export_to_excel_menu_hide"  groups="hospital.manager_group"/>
+        <menuitem id="import_wizard" name="استيراد  سجلات" parent="seting" action="action_admissions_import_wizard" sequence='1'/>
+        <menuitem id="menu_archive_records" name="أرشفة السجلات" parent="seting" action="action_archive_old_records_menu" sequence='3' groups="hospital.manager_group"/> 
+
+</odoo>

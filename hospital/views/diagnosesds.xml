@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <record id="action_diagnoses" model="ir.actions.act_window">
+            <field name="name">action_diagnoses </field>
+            <field name="res_model">diagnoses</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+        <record id="diagnoses_view_form" model="ir.ui.view">
+                <field name="name">diagnoses.view.form</field>
+                <field name="model">diagnoses</field>
+                <field name="arch" type="xml">
+                        <form string="">
+                                <sheet>
+                                        <group>
+                                                <field name="name" string='التشخيص' />
+                                        </group>
+                                </sheet>
+                        </form>
+                </field>
+        </record>
+        <record id="diagnoses_view_tree" model="ir.ui.view">
+                <field name="name">diagnoses.view.tree</field>
+                <field name="model">diagnoses</field>
+                <field name="arch" type="xml">
+                        <tree string="">
+                                <field name="name" string='التشخيص' />
+                        </tree>
+                </field>
+        </record>
+        <menuitem id="diagnoses" name=" التشاخيص" parent="seting" action="action_diagnoses" sequence='4' groups='hospital.manager_group'/>
+</odoo>
